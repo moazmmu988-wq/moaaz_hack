@@ -68,6 +68,18 @@ def _extract(text):
         out.append(d)
     return out
 
+def read_via_browser(url):
+    """read the page the user is already logged into, straight off the screen."""
+    from . import browser as B
+    if not B.available():
+        return ""
+    K.say("  بقرا الصفحة من متصفحك ...", K.GREY)
+    try:
+        return B.read(url, wait=8, scrolls=2)
+    except Exception:
+        return ""
+
+
 def fetch_scope(prog):
     url = prog if prog.startswith("http") else "https://" + prog
     c, h, b, _ = K.fetch(url, raw=True, timeout=20)
@@ -101,8 +113,18 @@ def wizard(default_target=""):
                 hosts = found
         else:
             K.miss("مقدرتش أقرا الاسكوب من الصفحة (ممكن تكون محتاجة تسجيل دخول)")
-            K.say("  بفتحلك الصفحة في المتصفح، سجّل دخول وشوف الاسكوب:", K.GREY)
-            K.open_url(page)
+            text = read_via_browser(page)
+            found = _extract(text) if text else []
+            if found:
+                K.say("  قريتها من الشاشة: %d نطاق" % len(found))
+                for d in found[:20]:
+                    K.say("    " + d)
+                ans = _ask("  أستخدم القائمة دي؟ [Y/n]: ").lower()
+                if ans in ("", "y", "yes", "ايوة", "ايوه"):
+                    hosts = found
+            else:
+                K.say("  بفتحلك الصفحة في المتصفح، سجّل دخول وشوف الاسكوب:", K.GREY)
+                K.open_url(page)
 
     if not hosts:
         s = _ask("  اكتب/الصق النطاقات المسموحة (بفاصلة، فاضي = الهدف بس): ")

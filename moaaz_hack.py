@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import core as K
-from modules import ports, web, sqli, xss, files, idor, auth, checks, scope, lab
+from modules import ports, web, sqli, xss, files, idor, auth, checks, scope, lab, browser
 
 BANNER = r"""
                 ______________
@@ -44,6 +44,7 @@ MENU = [
     ("8",  "sessions - passwords, jwt, cookies, subdomains",   [auth]),
     ("9",  "templates - nuclei if installed + our own set",    [checks]),
     ("10", "lab - start a local vulnerable site and open it",  [lab]),
+    ("14", "browser - open a url and read the screen (root)",   [browser]),
 ]
 
 def show_menu():
