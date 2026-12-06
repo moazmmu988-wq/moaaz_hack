@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+scope.json
+moaaz_report*.html
+*.db
