@@ -34,8 +34,29 @@ def save(d):
     except Exception:
         pass
 
-def _extract(text):
+def _section(text):
+    """keep only the part of the page that talks about what is in scope."""
     t = re.sub(r"<[^>]+>", " ", text)
+    t = re.sub(r"\s+", " ", t)
+    low = t.lower()
+    start = 0
+    for m in ("in scope", "assets in scope", "in-scope", "scope of work", "targets"):
+        i = low.find(m)
+        if i >= 0:
+            start = i
+            break
+    end = len(t)
+    for m in ("out of scope", "out-of-scope", "not in scope", "excluded"):
+        j = low.find(m, start + 6)
+        if j > start:
+            end = j
+            break
+    seg = t[start:end]
+    return seg if len(seg) > 40 else t
+
+
+def _extract(text):
+    t = _section(text)
     out, seen = [], set()
     for m in DOMRE.finditer(t):
         d = m.group(1).lower()
@@ -80,9 +101,11 @@ def wizard(default_target=""):
                 hosts = found
         else:
             K.miss("مقدرتش أقرا الاسكوب من الصفحة (ممكن تكون محتاجة تسجيل دخول)")
+            K.say("  بفتحلك الصفحة في المتصفح، سجّل دخول وشوف الاسكوب:", K.GREY)
+            K.open_url(page)
 
     if not hosts:
-        s = _ask("  اكتب النطاقات المسموحة (بفاصلة، فاضي = الهدف بس): ")
+        s = _ask("  اكتب/الصق النطاقات المسموحة (بفاصلة، فاضي = الهدف بس): ")
         hosts = [x.strip() for x in re.split(r"[,\s]+", s) if x.strip()]
 
     target = default_target or _ask("  الهدف (دومين أو ip:port): ")
